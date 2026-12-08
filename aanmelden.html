@@ -160,6 +160,11 @@
 
       <div class="form-val" aria-hidden="true"><label>Laat dit veld leeg<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
+      <!-- Cloudflare Turnstile. The data-sitekey below is PUBLIC by design; keep it in
+           step with TURNSTILE_SITE_KEY in tools/convert.js. The matching secret lives in
+           Vercel as TURNSTILE_SECRET_KEY. -->
+      <div class="cf-turnstile" data-sitekey="0x4AAAAAAGllseg_E1Whh4Lo" data-theme="dark" data-language="nl" data-action="aanmelden"></div>
+
       <button type="submit" class="form-submit">Verstuur aanmelding</button>
       <p class="form-note" id="aanmeldNote" role="status" hidden></p>
       <p class="aanmeld-privacy">Wij gaan zorgvuldig met je gegevens om en gebruiken ze
@@ -182,7 +187,8 @@
     </div>
   </section>
 </footer>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script src="/assets/js/site.js?v=e41149bb" defer></script>
-<script src="/assets/js/aanmelden.js?v=11b05da1" defer></script>
+<script src="/assets/js/aanmelden.js?v=0cfebc96" defer></script>
 </body>
 </html>

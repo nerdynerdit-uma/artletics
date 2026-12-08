@@ -47,6 +47,9 @@
         } finally {
             button.disabled = false;
             button.textContent = label;
+            // A Turnstile token is good for one use. Reset the widget so the next attempt
+            // gets a fresh one, whether this one went through or not.
+            if (window.turnstile) window.turnstile.reset();
         }
     });
 })();

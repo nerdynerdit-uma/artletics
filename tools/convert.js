@@ -14,6 +14,11 @@ const path = require('path');
 const cheerio = require('cheerio');
 const { buildNav } = require('./nav');
 
+// Cloudflare Turnstile site key for the contact form. This value is PUBLIC by design --
+// it rides along in the page markup; only the matching secret (TURNSTILE_SECRET_KEY in
+// Vercel) must stay private. Keep it in step with the same literal in aanmelden.html.
+const TURNSTILE_SITE_KEY = '0x4AAAAAAGllseg_E1Whh4Lo';
+
 const PAGES_DIR = '_raw/pages';
 const RENDERED_DIR = '_raw/rendered';
 const CSS_OUT_DIR = 'assets/css/pages';
@@ -398,6 +403,7 @@ function convertBlock($, block, warnings, slug, knownSlugs, state) {
         <label class="form-field"><span class="form-title">Waar praten we over?<span class="form-required">(vereist)</span></span><input type="text" name="subject" required></label>
         <label class="form-field"><span class="form-title">Je bericht<span class="form-required">(vereist)</span></span><textarea name="message" rows="4" required></textarea></label>
         <div class="form-val" aria-hidden="true"><label>Laat dit veld leeg<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="cf-turnstile" data-sitekey="${TURNSTILE_SITE_KEY}" data-theme="dark" data-language="nl" data-action="contact"></div>
         <button type="submit" class="form-submit">Stuur Nu</button>
         <p class="form-note" id="contactNote" role="status" hidden></p>
       </form>`;
@@ -822,9 +828,10 @@ function renderPage({ slug, title, description, body, footer, headerTheme }, nav
     const footerHtml = dropRemovedLinks(footer
         ? `<footer class="site-footer">\n${footer}\n</footer>`
         : fallbackFooter);
-    // Only the page with the form loads the form's script
+    // Only the page with the form loads the form's script and the Turnstile widget script.
     const formScript = body.includes('id="contactForm"')
-        ? `\n<script src="${asset('assets/js/contact.js')}" defer></script>`
+        ? `\n<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>`
+            + `\n<script src="${asset('assets/js/contact.js')}" defer></script>`
         : '';
     return `<!DOCTYPE html>
 <html lang="nl">

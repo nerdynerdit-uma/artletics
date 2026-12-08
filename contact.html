@@ -47,6 +47,7 @@
         <label class="form-field"><span class="form-title">Waar praten we over?<span class="form-required">(vereist)</span></span><input type="text" name="subject" required></label>
         <label class="form-field"><span class="form-title">Je bericht<span class="form-required">(vereist)</span></span><textarea name="message" rows="4" required></textarea></label>
         <div class="form-val" aria-hidden="true"><label>Laat dit veld leeg<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="cf-turnstile" data-sitekey="0x4AAAAAAGllseg_E1Whh4Lo" data-theme="dark" data-language="nl" data-action="contact"></div>
         <button type="submit" class="form-submit">Stuur Nu</button>
         <p class="form-note" id="contactNote" role="status" hidden></p>
       </form></div>
@@ -55,10 +56,6 @@
   </section>
 </main>
 <footer class="site-footer">
-  <div class="footer-cta">
-    <p>Een deelnemer aanmelden of een workshop aanvragen?</p>
-    <a class="footer-cta-knop" href="/aanmelden">Direct aanmelden</a>
-  </div>
   <section class="page-section theme-white valign-middle" id="section-6b61f0">
     <div class="fluid-engine fe-68af0da2a3665d2f6d6b61ef">
       <div class="fe-block fe-block-9b793833dc8d3cdf5b7f"><div class="block-text"><div class="sqsrte-scaled-text-container loaded"><span class="sqsrte-scaled-text" style="font-size: 96.9px;"><h2 style="white-space: pre-wrap; transition-timing-function: ease; transition-duration: 0.9s; transition-delay: 0.307692s;" class="preFade fadeIn tx-0"><span class="sqsrte-text-color--custom" style="color: hsl(203, 97%, 52%)">ART</span><span class="sqsrte-text-color--black">letics</span></h2></span></div></div></div>
@@ -72,6 +69,7 @@
   </section>
 </footer>
 <script src="/assets/js/site.js?v=e41149bb" defer></script>
-<script src="/assets/js/contact.js?v=b621ba59" defer></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script src="/assets/js/contact.js?v=bcf3a251" defer></script>
 </body>
 </html>

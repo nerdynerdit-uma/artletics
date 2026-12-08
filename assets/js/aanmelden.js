@@ -63,8 +63,15 @@
                     email: d.email,
                     subject: `Aanmelding ${d.programma || 'Artletics'} (${rol})`,
                     message: regels.join('\n'),
+                    // The loose fields ride along as well, so the server can check them:
+                    // the message text itself is already assembled above.
+                    telefoon: d.telefoon || '',
+                    organisatie: d.organisatie || '',
+                    plaats: d.plaats || '',
+                    groep: d.groep || '',
                     website: d.website || '',
-                    t: geopend
+                    t: geopend,
+                    'cf-turnstile-response': d['cf-turnstile-response'] || ''
                 })
             });
             const result = await reply.json().catch(() => ({}));
@@ -77,6 +84,9 @@
         } finally {
             button.disabled = false;
             button.textContent = label;
+            // A Turnstile token is good for one use. Reset the widget so the next attempt
+            // gets a fresh one, whether this one went through or not.
+            if (window.turnstile) window.turnstile.reset();
         }
     });
 })();

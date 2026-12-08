@@ -67,6 +67,25 @@ function escape(text) {
     return text.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 }
 
+// A short field with no spaces that flips from a small letter straight to a capital
+// several times over is not something a person typed; it is the shape a random string
+// takes, like "tDVhyRoBVikmIRWrizuUDN". Three such flips is well past any real name,
+// place or organisation.
+function lijktWillekeurig(value) {
+    const text = String(value == null ? '' : value).trim();
+    if (!text || /\s/.test(text)) return false;
+    const sprongen = text.match(/[a-z][A-Z]/g);
+    return (sprongen ? sprongen.length : 0) >= 3;
+}
+
+// A Dutch phone number starts with 0, +31 or 0031 and then eight or nine digits.
+// Spaces, dashes, dots and brackets are ignored. An American number like 5027982279
+// has no such start and fails.
+function geldigeTelefoon(value) {
+    const cijfers = String(value == null ? '' : value).replace(/[\s().\-]/g, '');
+    return /^(?:0|\+31|0031)[1-9]\d{7,8}$/.test(cijfers);
+}
+
 module.exports = async (request, response) => {
     // An answer to a form post is never worth keeping anywhere.
     response.setHeader('Cache-Control', 'no-store');
@@ -129,6 +148,37 @@ module.exports = async (request, response) => {
         });
     }
 
+    // Cloudflare Turnstile. The visitor's browser solves a challenge and the widget puts
+    // a token in the form; here we ask Cloudflare whether that token is real and fresh.
+    // A robot posting straight to this endpoint carries no valid token and stops here.
+    // This is the main gate; the honeypot, time trap and rate limit above are the cheap
+    // filters in front of it. The secret lives in Vercel as TURNSTILE_SECRET_KEY; the
+    // matching site key is in the page markup and is public by design.
+    const secret = process.env.TURNSTILE_SECRET_KEY;
+    if (!secret) {
+        return response.status(503).json({ error: 'De formulierbeveiliging is nog niet gekoppeld.' });
+    }
+    const token = clean(body['cf-turnstile-response'], 2048, true);
+    if (!token) {
+        return response.status(403).json({ error: 'Bevestig even dat je geen robot bent en probeer opnieuw.' });
+    }
+    try {
+        const controle = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ secret, response: token, remoteip: adres })
+        });
+        const uitslag = await controle.json().catch(() => ({ success: false }));
+        if (!uitslag.success) {
+            return response.status(403).json({
+                error: 'De controle is verlopen of mislukt. Vernieuw de pagina en probeer opnieuw.'
+            });
+        }
+    } catch (fout) {
+        console.error('Turnstile verify failed to run:', fout);
+        return response.status(502).json({ error: 'De controle kon niet worden uitgevoerd. Probeer het zo opnieuw.' });
+    }
+
     const firstName = clean(body.firstName, 100, true);
     const lastName = clean(body.lastName, 100, true);
     const email = clean(body.email, 200, true);
@@ -137,6 +187,21 @@ module.exports = async (request, response) => {
 
     if (!firstName || !lastName || !subject || !message || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
         return response.status(400).json({ error: 'Vul alle velden in met een geldig e-mailadres.' });
+    }
+
+    // The sign-up form carries a few extra fields; the contact form does not send them.
+    // Both run through the same two checks: no field may be a random string, and a phone
+    // number, when given, must be Dutch.
+    const organisatie = clean(body.organisatie, 200, true);
+    const plaats = clean(body.plaats, 200, true);
+    const groep = clean(body.groep, 200, true);
+    const telefoon = clean(body.telefoon, 50, true);
+
+    if ([firstName, lastName, subject, organisatie, plaats, groep].some(lijktWillekeurig)) {
+        return response.status(400).json({ error: 'Een van de velden lijkt geen echte invoer. Controleer je gegevens.' });
+    }
+    if (telefoon && !geldigeTelefoon(telefoon)) {
+        return response.status(400).json({ error: 'Vul een Nederlands telefoonnummer in, of laat het veld leeg.' });
     }
 
     const key = process.env.RESEND_API_KEY;
