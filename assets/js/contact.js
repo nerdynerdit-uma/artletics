@@ -25,7 +25,7 @@
             if (veld.tagName === 'SELECT' || veld.type === 'radio') tekst = 'Maak een keuze.';
             else if (veld.type === 'email') tekst = 'Vul je e-mailadres in.';
             else tekst = 'Vul dit veld in.';
-        } else if (v.typeMismatch && veld.type === 'email') {
+        } else if (veld.type === 'email' && (v.typeMismatch || v.patternMismatch)) {
             tekst = 'Vul een geldig e-mailadres in.';
         }
         veld.setCustomValidity(tekst);

@@ -78,6 +78,16 @@ function lijktWillekeurig(value) {
     return (sprongen ? sprongen.length : 0) >= 3;
 }
 
+// A workable e-mail check: a local part, then a domain of one or more labels (each
+// starting and ending alphanumeric) and a letters-only top-level domain of at least two.
+// It rejects "fdf@fd" and "a@b.c", but it can only judge the shape -- whether the mailbox
+// really exists is something only a confirmation mail could prove.
+const EMAIL = /^[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/;
+function geldigEmail(value) {
+    const text = String(value == null ? '' : value).trim();
+    return text.length <= 254 && EMAIL.test(text);
+}
+
 // A Dutch phone number starts with 0, +31 or 0031 and then eight or nine digits.
 // Spaces, dashes, dots and brackets are ignored. An American number like 5027982279
 // has no such start and fails.
@@ -185,7 +195,7 @@ module.exports = async (request, response) => {
     const subject = clean(body.subject, 200, true);
     const message = clean(body.message, 5000);
 
-    if (!firstName || !lastName || !subject || !message || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    if (!firstName || !lastName || !subject || !message || !geldigEmail(email)) {
         return response.status(400).json({ error: 'Vul alle velden in met een geldig e-mailadres.' });
     }
 
