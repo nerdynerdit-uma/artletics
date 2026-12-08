@@ -15,6 +15,27 @@
     const button = form.querySelector('.form-submit');
     const label = button.textContent;
 
+    // The browser shows its built-in validation messages in its own language, which is
+    // English for many visitors. These give every field a Dutch message instead, cleared
+    // again as soon as the visitor types, so the field can turn valid.
+    function nederlandsMelden(veld) {
+        const v = veld.validity;
+        let tekst = 'Controleer dit veld.';
+        if (v.valueMissing) {
+            if (veld.tagName === 'SELECT' || veld.type === 'radio') tekst = 'Maak een keuze.';
+            else if (veld.type === 'email') tekst = 'Vul je e-mailadres in.';
+            else tekst = 'Vul dit veld in.';
+        } else if (v.typeMismatch && veld.type === 'email') {
+            tekst = 'Vul een geldig e-mailadres in.';
+        }
+        veld.setCustomValidity(tekst);
+    }
+    form.querySelectorAll('input, select, textarea').forEach(veld => {
+        veld.addEventListener('invalid', () => nederlandsMelden(veld));
+        veld.addEventListener('input', () => veld.setCustomValidity(''));
+        veld.addEventListener('change', () => veld.setCustomValidity(''));
+    });
+
     function say(text, failed) {
         note.textContent = text;
         note.classList.toggle('is-error', !!failed);
