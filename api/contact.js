@@ -201,7 +201,7 @@ module.exports = async (request, response) => {
         return response.status(400).json({ error: 'Een van de velden lijkt geen echte invoer. Controleer je gegevens.' });
     }
     if (telefoon && !geldigeTelefoon(telefoon)) {
-        return response.status(400).json({ error: 'Vul een Nederlands telefoonnummer in, of laat het veld leeg.' });
+        return response.status(400).json({ error: 'Vul een Nederlands telefoonnummer in.' });
     }
 
     const key = process.env.RESEND_API_KEY;
