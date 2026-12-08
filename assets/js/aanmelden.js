@@ -30,6 +30,21 @@
         return titel ? titel.textContent.trim() : gekozen.value;
     }
 
+    // Who comes in as a school must name the school; for everyone else the field stays
+    // optional. We flip the `required` flag and the "(optioneel)" note to match the role.
+    const orgVeld = form.querySelector('input[name="organisatie"]');
+    const orgNoot = orgVeld && orgVeld.closest('.aanmeld-veld').querySelector('.optioneel');
+    function werkOrganisatieBij() {
+        const gekozen = form.querySelector('input[name="rol"]:checked');
+        const isSchool = !!gekozen && gekozen.value === 'School';
+        if (orgVeld) orgVeld.required = isSchool;
+        if (orgNoot) orgNoot.textContent = isSchool ? '(verplicht)' : '(optioneel)';
+    }
+    form.querySelectorAll('input[name="rol"]').forEach(radio => {
+        radio.addEventListener('change', werkOrganisatieBij);
+    });
+    werkOrganisatieBij();
+
     form.addEventListener('submit', async event => {
         event.preventDefault();
         if (!form.reportValidity()) return;
